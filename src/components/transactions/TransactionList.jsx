@@ -17,6 +17,9 @@ export function TransactionList() {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState('all');
   const [filterCategory, setFilterCategory] = useState('all');
+  const [dateRange, setDateRange] = useState('all');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
   
   const [currentPage, setCurrentPage] = useState(1);
   
@@ -25,6 +28,15 @@ export function TransactionList() {
   const handleEdit = (tx) => {
     setEditingTx(tx);
     setIsModalOpen(true);
+  };
+
+  const handleResetFilters = () => {
+    setSearchTerm('');
+    setFilterType('all');
+    setFilterCategory('all');
+    setDateRange('all');
+    setStartDate('');
+    setEndDate('');
   };
 
   const handleAdd = () => {
@@ -40,7 +52,38 @@ export function TransactionList() {
     const matchesSearch = (tx.description || '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesType = filterType === 'all' || tx.type === filterType;
     const matchesCategory = filterCategory === 'all' || tx.category === filterCategory;
-    return matchesSearch && matchesType && matchesCategory;
+    
+
+    const txDate = new Date(tx.date);
+    txDate.setHours(0,0,0,0);
+    
+    let matchesDate = true;
+    const today = new Date();
+    today.setHours(0,0,0,0);
+
+    if (dateRange === '7days') {
+      const sevenDaysAgo = new Date(today);
+      sevenDaysAgo.setDate(today.getDate() - 7);
+      matchesDate = txDate >= sevenDaysAgo;
+    } else if (dateRange === '30days') {
+      const thirtyDaysAgo = new Date(today);
+      thirtyDaysAgo.setDate(today.getDate() - 30);
+      matchesDate = txDate >= thirtyDaysAgo;
+    } else if (dateRange === 'month') {
+      const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+      matchesDate = txDate >= startOfMonth;
+    } else if (dateRange === 'year') {
+      const startOfYear = new Date(today.getFullYear(), 0, 1);
+      matchesDate = txDate >= startOfYear;
+    } else if (dateRange === 'custom') {
+      const start = startDate ? new Date(startDate) : null;
+      const end = endDate ? new Date(endDate) : null;
+      if (start) start.setHours(0,0,0,0);
+      if (end) end.setHours(23,59,59,999);
+      matchesDate = (!start || txDate >= start) && (!end || txDate <= end);
+    }
+
+    return matchesSearch && matchesType && matchesCategory && matchesDate;
   });
 
   // Calculate pagination
@@ -48,33 +91,42 @@ export function TransactionList() {
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const currentTransactions = filteredTransactions.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // Reset to page 1 when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, filterType, filterCategory]);
+  }, [searchTerm, filterType, filterCategory, dateRange, startDate, endDate]);
+
+  const hasActiveFilters = searchTerm !== '' || filterType !== 'all' || filterCategory !== 'all' || dateRange !== 'all' || startDate !== '' || endDate !== '';
 
   return (
     <>
       <Card id="transaction-section" className="mt-6 flex-1 drop-shadow-md">
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-row items-center justify-between gap-4">
           <CardTitle>Recent Transactions</CardTitle>
+          {hasActiveFilters && (
+            <Button variant="ghost" size="sm" onClick={handleResetFilters} className="text-primary hover:bg-primary/10 transition-colors">
+              Clear All Filters
+            </Button>
+          )}
         </CardHeader>
         
-        <div id="table-filters" className="px-6 py-4 border-b border-base-300 flex flex-col md:flex-row items-stretch md:items-center justify-between bg-base-100/50 gap-4">
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-start gap-3 flex-1">
-            <div className="relative w-full md:w-56">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-base-content/50" />
-              <input 
-                type="text" 
-                placeholder="Search..." 
-                className="input input-sm w-full pl-9 bg-base-200 border-none focus:outline-none focus:ring-1 focus:ring-primary/50"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-            <div className="flex gap-2 w-full sm:w-auto">
+        <div id="table-filters" className="px-6 py-4 border-b border-base-300 bg-base-100/50 overflow-x-auto no-scrollbar">
+          <div className="flex items-center justify-between gap-4 min-w-max">
+            <div className="flex items-center gap-3 flex-1">
+              
+              <div className="relative w-56">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-base-content/50" />
+                <input 
+                  type="text" 
+                  placeholder="Search..." 
+                  className="input input-sm w-full pl-9 bg-base-200 border-none focus:outline-none focus:ring-1 focus:ring-primary/50"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+
+              {/* Type */}
               <select 
-                className="select select-sm flex-1 sm:flex-none bg-base-200 border-none focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer"
+                className="select select-sm bg-base-200 border-none focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer"
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
               >
@@ -83,8 +135,9 @@ export function TransactionList() {
                 <option value="expense">Expense</option>
               </select>
               
+             
               <select 
-                className="select select-sm flex-1 sm:w-48 bg-base-200 border-none focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer"
+                className="select select-sm w-44 bg-base-200 border-none focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer"
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
               >
@@ -93,27 +146,56 @@ export function TransactionList() {
                   <option key={cat} value={cat}>{cat}</option>
                 ))}
               </select>
+
+              <select 
+                className="select select-sm w-44 bg-base-200 border-none focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer"
+                value={dateRange}
+                onChange={(e) => setDateRange(e.target.value)}
+              >
+                <option value="all">All Time</option>
+                <option value="7days">Last 7 Days</option>
+                <option value="30days">Last 30 Days</option>
+                <option value="month">This Month</option>
+                <option value="year">This Year</option>
+                <option value="custom">Custom Range</option>
+              </select>
+
+              {dateRange === 'custom' && (
+                <div className="flex items-center gap-2 animate-fade-in-up">
+                  <input 
+                    type="date" 
+                    className="input input-sm bg-base-200 border-none focus:outline-none focus:ring-1 focus:ring-primary/50 w-36"
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                  />
+                  <span className="text-xs font-semibold opacity-30">to</span>
+                  <input 
+                    type="date" 
+                    className="input input-sm bg-base-200 border-none focus:outline-none focus:ring-1 focus:ring-primary/50 w-36"
+                    value={endDate}
+                    onChange={(e) => setEndDate(e.target.value)}
+                  />
+                </div>
+              )}
             </div>
-          </div>
-          
-          <div className="flex items-center gap-2">
-            <div className="dropdown dropdown-end flex-1 sm:flex-none">
-              <div tabIndex={0} role="button" className="btn btn-sm btn-outline w-full gap-2 border-base-300 text-base-content/80">
-                <Download className="h-4 w-4" /> Export
+
+            <div className="flex items-center gap-2">
+              <div className="dropdown dropdown-end">
+                <div tabIndex={0} role="button" className="btn btn-sm btn-outline gap-2 border-base-300 text-base-content/80">
+                  <Download className="h-4 w-4" /> Export
+                </div>
+                <ul tabIndex={0} className="dropdown-content z-10 menu p-2 shadow-xl bg-base-100 border border-base-300 rounded-box w-40 mt-2">
+                  <li><a className="cursor-pointer" onClick={() => exportToCSV(filteredTransactions)}>Export CSV</a></li>
+                  <li><a className="cursor-pointer" onClick={() => exportToJSON(filteredTransactions)}>Export JSON</a></li>
+                </ul>
               </div>
-              <ul tabIndex={0} className="dropdown-content z-10 menu p-2 shadow-xl bg-base-100 border border-base-300 rounded-box w-40 mt-2">
-                <li><a className="cursor-pointer" onClick={() => exportToCSV(filteredTransactions)}>Export CSV</a></li>
-                <li><a className="cursor-pointer" onClick={() => exportToJSON(filteredTransactions)}>Export JSON</a></li>
-              </ul>
+              
+              {isAdmin && (
+                <Button id="add-transaction-btn" size="sm" onClick={handleAdd} className="gap-2">
+                  <Plus className="h-4 w-4" /> Add Transaction
+                </Button>
+              )}
             </div>
-            
-            {isAdmin ? (
-              <Button id="add-transaction-btn" size="sm" onClick={handleAdd} className="gap-2 flex-1 sm:flex-none">
-                <Plus className="h-4 w-4" /> Add Transaction
-              </Button>
-            ) : (
-              <span className="text-xs text-base-content/50 italic px-2 shrink-0">Read Only Mode</span>
-            )}
           </div>
         </div>
         
@@ -182,7 +264,7 @@ export function TransactionList() {
             </table>
           </div>
 
-          {/* Pagination Controls */}
+      
           {totalPages > 1 && (
             <div className="px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-base-300 bg-base-100/30">
               <div className="text-sm text-base-content/60">
