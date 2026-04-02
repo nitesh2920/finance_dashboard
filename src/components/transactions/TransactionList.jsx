@@ -60,7 +60,7 @@ export function TransactionList() {
             </div>
             <div className="flex gap-2">
               <select 
-                className="select select-sm bg-base-200 border-none focus:outline-none focus:ring-1 focus:ring-primary/50"
+                className="select select-sm bg-base-200 border-none focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer"
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
               >
@@ -70,7 +70,7 @@ export function TransactionList() {
               </select>
               
               <select 
-                className="select select-sm w-48 bg-base-200 border-none focus:outline-none focus:ring-1 focus:ring-primary/50"
+                className="select select-sm w-48 bg-base-200 border-none focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer"
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
               >
@@ -88,8 +88,8 @@ export function TransactionList() {
                 <Download className="h-4 w-4" /> Export
               </div>
               <ul tabIndex={0} className="dropdown-content z-10 menu p-2 shadow-xl bg-base-100 border border-base-300 rounded-box w-40 mt-2">
-                <li><a onClick={() => exportToCSV(filteredTransactions)}>Export CSV</a></li>
-                <li><a onClick={() => exportToJSON(filteredTransactions)}>Export JSON</a></li>
+                <li><a className="cursor-pointer" onClick={() => exportToCSV(filteredTransactions)}>Export CSV</a></li>
+                <li><a className="cursor-pointer" onClick={() => exportToJSON(filteredTransactions)}>Export JSON</a></li>
               </ul>
             </div>
             

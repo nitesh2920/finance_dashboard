@@ -46,7 +46,7 @@ export function TransactionModal({ isOpen, onClose, transactionToEdit }) {
   };
 
   const modalContent = (
-    <dialog className={`modal ${isOpen ? 'modal-open z-[9999]' : ''}`}>
+    <dialog className={`modal ${isOpen ? 'modal-open z-9999' : ''}`}>
       <div className="modal-box bg-base-100 border border-base-300 shadow-xl rounded-2xl">
         <h3 className="font-bold text-lg mb-4 text-base-content">
           {transactionToEdit ? 'Edit Transaction' : 'Add New Transaction'}
@@ -57,7 +57,7 @@ export function TransactionModal({ isOpen, onClose, transactionToEdit }) {
             <div className="w-full">
               <label className="label text-xs font-semibold text-base-content/60 uppercase">Type</label>
               <select 
-                className="select select-bordered w-full bg-base-200"
+                className="select select-bordered w-full bg-base-200 cursor-pointer"
                 value={formData.type}
                 onChange={(e) => setFormData({...formData, type: e.target.value})}
               >

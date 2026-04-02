@@ -28,7 +28,7 @@ export function Topbar() {
       <div className="flex items-center gap-3 md:gap-5 ml-auto">
         <div className="flex items-center bg-base-200 rounded-xl px-1 py-1 border border-base-300">
           <select 
-            className="select select-sm select-ghost w-full focus:bg-transparent font-medium border-none pr-8 pl-3"
+            className="select select-sm select-ghost w-full focus:bg-transparent font-medium border-none pr-8 pl-3 cursor-pointer"
             value={role}
             onChange={(e) => setRole(e.target.value)}
           >
@@ -47,7 +47,15 @@ export function Topbar() {
           )}
         </Button>
         
-        <div className="h-9 w-9 rounded-full bg-linear-to-tr from-primary to-secondary ml-2 mr-1 cursor-pointer shadow-sm shadow-primary/20"></div>
+        <div className="dropdown dropdown-end ml-2 group">
+          <div 
+            tabIndex={0} 
+            role="button" 
+            className="h-9 w-9 rounded-full flex bg-blue-400 items-center justify-center text-primary-content font-bold shadow-sm shadow-primary/20 cursor-pointer"
+          >
+            N
+          </div>
+        </div>
       </div>
     </header>
   );

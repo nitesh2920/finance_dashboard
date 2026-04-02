@@ -33,7 +33,7 @@ export function Sidebar() {
                 setActiveTab(item.label);
               }}
               className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 text-sm font-medium",
+                "flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 text-sm font-medium cursor-pointer",
                 activeTab === item.label
                   ? "bg-primary/10 text-primary" 
                   : "text-base-content/60 hover:text-base-content hover:bg-base-200"
