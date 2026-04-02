@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { useFinance } from '../../context/FinanceContext';
 import { userRoles, CATEGORY_COLORS } from '../../data/mockData';
 import { TransactionModal } from './TransactionModal';
 import { exportToCSV, exportToJSON } from '../../lib/exportUtils';
-import { Plus, Pencil, Trash2, Download, Search } from 'lucide-react';
+import { Plus, Pencil, Trash2, Download, Search, ChevronLeft, ChevronRight } from 'lucide-react';
+
+const ITEMS_PER_PAGE = 8;
 
 export function TransactionList() {
   const { transactions, role, deleteTransaction } = useFinance();
@@ -15,6 +17,8 @@ export function TransactionList() {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState('all');
   const [filterCategory, setFilterCategory] = useState('all');
+  
+  const [currentPage, setCurrentPage] = useState(1);
   
   const isAdmin = role === userRoles.ADMIN;
 
@@ -33,11 +37,21 @@ export function TransactionList() {
   const categories = Object.keys(CATEGORY_COLORS).filter(c => c !== 'Default');
 
   const filteredTransactions = transactions.filter(tx => {
-    const matchesSearch = tx.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (tx.description || '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesType = filterType === 'all' || tx.type === filterType;
     const matchesCategory = filterCategory === 'all' || tx.category === filterCategory;
     return matchesSearch && matchesType && matchesCategory;
   });
+
+  // Calculate pagination
+  const totalPages = Math.ceil(filteredTransactions.length / ITEMS_PER_PAGE);
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+  const currentTransactions = filteredTransactions.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, filterType, filterCategory]);
 
   return (
     <>
@@ -116,11 +130,11 @@ export function TransactionList() {
                 </tr>
               </thead>
               <tbody className="text-sm">
-                {filteredTransactions.length === 0 ? (
+                {currentTransactions.length === 0 ? (
                   <tr>
                     <td colSpan="5" className="text-center py-10 opacity-50">No transactions match your search.</td>
                   </tr>
-                ) : filteredTransactions.map((tx) => {
+                ) : currentTransactions.map((tx) => {
                   const colorHex = CATEGORY_COLORS[tx.category] || CATEGORY_COLORS.Default;
                   
                   return (
@@ -167,6 +181,44 @@ export function TransactionList() {
               </tbody>
             </table>
           </div>
+
+          {/* Pagination Controls */}
+          {totalPages > 1 && (
+            <div className="px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-base-300 bg-base-100/30">
+              <div className="text-sm text-base-content/60">
+                Showing <span className="font-medium text-base-content">{startIndex + 1}</span> to <span className="font-medium text-base-content">{Math.min(startIndex + ITEMS_PER_PAGE, filteredTransactions.length)}</span> of <span className="font-medium text-base-content">{filteredTransactions.length}</span> entries
+              </div>
+              <div className="flex items-center gap-2">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="h-8 w-8 p-0"
+                  onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                  disabled={currentPage === 1}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                
+                <div className="flex items-center gap-1 mx-2">
+                  <span className="text-sm font-medium">Page</span>
+                  <span className="bg-primary/10 text-primary px-2 py-0.5 rounded text-sm font-bold min-w-[24px] text-center">
+                    {currentPage}
+                  </span>
+                  <span className="text-sm font-medium">of {totalPages}</span>
+                </div>
+
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="h-8 w-8 p-0"
+                  onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                  disabled={currentPage === totalPages}
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
 
