@@ -1,21 +1,25 @@
 import { driver } from "driver.js";
 
 export const startTour = () => {
+  const isMobile = window.innerWidth < 768;
+
   const driverObj = driver({
     showProgress: true,
     animate: true,
     allowClose: true,
-    overlayColor: 'oklch(0% 0 0 / 0.5)',
-    nextBtnText: 'Next',
-    prevBtnText: 'Previous',
-    doneBtnText: 'Done',
+    overlayColor: 'oklch(0% 0 0 / 0.7)',
+    nextBtnText: 'Next →',
+    prevBtnText: '← Back',
+    doneBtnText: 'Finish',
+    showButtons: ['next', 'previous', 'close'],
+    popoverClass: 'fin-tour-popover',
     steps: [
       {
         element: '#sidebar-logo',
         popover: {
-          title: 'Welcome to FinDash!',
-          description: 'A premium, modern finance dashboard to manage all your personal transactions in one place.',
-          position: 'right',
+          title: 'Welcome to Finance Dashboard!',
+          description: 'A finance dashboard. This tour will guide you through the key features. You can skip anytime using the button below.',
+          position: isMobile ? 'bottom' : 'right',
           align: 'start'
         }
       },
@@ -23,7 +27,7 @@ export const startTour = () => {
         element: '#summary-cards',
         popover: {
           title: 'Financial Summary',
-          description: 'Get a quick glance at your total balance, monthly income, and expenses calculated in real-time.',
+          description: 'Real-time calculation of your total balance, income, and expenses.',
           position: 'bottom',
           align: 'center'
         }
@@ -32,8 +36,8 @@ export const startTour = () => {
         element: '#balance-chart',
         popover: {
           title: 'Balance Trend',
-          description: 'Visualize your wealth accumulation over time. You can toggle full-screen mode here for a deeper look.',
-          position: 'right',
+          description: 'Visualize your wealth growth. Expand to full screen for detailed analysis.',
+          position: isMobile ? 'bottom' : 'right',
           align: 'start'
         }
       },
@@ -41,8 +45,8 @@ export const startTour = () => {
         element: '#spending-breakdown',
         popover: {
           title: 'Spending Insights',
-          description: 'See exactly where your money goes with our categorical breakdown chart.',
-          position: 'left',
+          description: 'Categorical breakdown of your monthly expenses.',
+          position: isMobile ? 'bottom' : 'left',
           align: 'start'
         }
       },
@@ -50,7 +54,7 @@ export const startTour = () => {
         element: '#table-filters',
         popover: {
           title: 'Powerful Filters',
-          description: 'Search for specific transactions or filter by type and category to find exactly what you need.',
+          description: 'Search and filter your transactions instantly without horizontal scrolling.',
           position: 'bottom',
           align: 'center'
         }
@@ -58,19 +62,19 @@ export const startTour = () => {
       {
         element: '#add-transaction-btn',
         popover: {
-          title: 'Manage Transactions',
-          description: 'In Admin mode, you can add, edit, or delete transactions instantly. All changes are saved locally.',
-          position: 'left',
+          title: 'Manage Data',
+          description: 'Add new entries or edit existing ones in Admin mode.',
+          position: 'top',
           align: 'center'
         }
       },
       {
         element: '#role-selector',
         popover: {
-          title: 'Role-Based Access',
-          description: 'Switch between Admin and Viewer roles to see how the dashboard behaves for different user types.',
+          title: 'Switch Roles',
+          description: 'Toggle between Viewer and Admin modes to see dynamic UI changes.',
           position: 'bottom',
-          align: 'end'
+          align: isMobile ? 'center' : 'end'
         }
       }
     ]
@@ -78,3 +82,4 @@ export const startTour = () => {
 
   driverObj.drive();
 };
+

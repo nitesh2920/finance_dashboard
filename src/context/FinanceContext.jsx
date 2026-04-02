@@ -8,6 +8,9 @@ export function FinanceProvider({ children }) {
   const [isLoading, setIsLoading] = useState(true);
   const [role, setRole] = useState(userRoles.ADMIN);
   const [activeTab, setActiveTab] = useState('Overview');
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  const toggleSidebar = () => setIsSidebarOpen(prev => !prev);
 
   useEffect(() => {
     const fetchMockData = () => {
@@ -73,6 +76,9 @@ export function FinanceProvider({ children }) {
     setRole,
     activeTab,
     setActiveTab,
+    isSidebarOpen,
+    setIsSidebarOpen,
+    toggleSidebar,
     addTransaction,
     editTransaction,
     deleteTransaction,
