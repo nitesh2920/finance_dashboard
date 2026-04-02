@@ -24,7 +24,7 @@ const Button = React.forwardRef(
       <button
         ref={ref}
         className={cn(
-          "btn",
+          "btn cursor-pointer",
           variants[variant],
           sizes[size],
           className

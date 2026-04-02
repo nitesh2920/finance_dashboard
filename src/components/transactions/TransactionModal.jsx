@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useFinance } from '../../context/FinanceContext';
 import { userRoles } from '../../data/mockData';
 import { Button } from '../ui/Button';
@@ -44,8 +45,8 @@ export function TransactionModal({ isOpen, onClose, transactionToEdit }) {
     onClose();
   };
 
-  return (
-    <dialog className={`modal ${isOpen ? 'modal-open' : ''}`}>
+  const modalContent = (
+    <dialog className={`modal ${isOpen ? 'modal-open z-[9999]' : ''}`}>
       <div className="modal-box bg-base-100 border border-base-300 shadow-xl rounded-2xl">
         <h3 className="font-bold text-lg mb-4 text-base-content">
           {transactionToEdit ? 'Edit Transaction' : 'Add New Transaction'}
@@ -124,4 +125,10 @@ export function TransactionModal({ isOpen, onClose, transactionToEdit }) {
       </form>
     </dialog>
   );
+
+  // Use React Portal to attach the modal strictly to the document body, immune to any parent overflow constraints
+  if (typeof document !== 'undefined') {
+    return createPortal(modalContent, document.body);
+  }
+  return null;
 }

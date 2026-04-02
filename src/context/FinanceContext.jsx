@@ -7,6 +7,7 @@ export function FinanceProvider({ children }) {
   const [transactions, setTransactions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [role, setRole] = useState(userRoles.ADMIN);
+  const [activeTab, setActiveTab] = useState('Overview');
 
   useEffect(() => {
     const fetchMockData = () => {
@@ -70,6 +71,8 @@ export function FinanceProvider({ children }) {
     isLoading,
     role,
     setRole,
+    activeTab,
+    setActiveTab,
     addTransaction,
     editTransaction,
     deleteTransaction,

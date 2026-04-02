@@ -1,12 +1,15 @@
 import React from 'react';
 import { PieChart as PieChartIcon, LayoutDashboard, ReceiptText, Settings } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { useFinance } from '../../context/FinanceContext';
 
 export function Sidebar() {
+  const { activeTab, setActiveTab } = useFinance();
+
   const navItems = [
-    { label: 'Overview', icon: LayoutDashboard, isActive: true },
-    { label: 'Transactions', icon: ReceiptText, isActive: false },
-    { label: 'Insights', icon: PieChartIcon, isActive: false },
+    { label: 'Overview', icon: LayoutDashboard },
+    { label: 'Transactions', icon: ReceiptText },
+    { label: 'Insights', icon: PieChartIcon },
   ];
 
   return (
@@ -25,10 +28,13 @@ export function Sidebar() {
             <a
               key={index}
               href="#"
-              onClick={(e) => e.preventDefault()}
+              onClick={(e) => {
+                e.preventDefault();
+                setActiveTab(item.label);
+              }}
               className={cn(
                 "flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 text-sm font-medium",
-                item.isActive 
+                activeTab === item.label
                   ? "bg-primary/10 text-primary" 
                   : "text-base-content/60 hover:text-base-content hover:bg-base-200"
               )}

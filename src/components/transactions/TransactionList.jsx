@@ -5,12 +5,16 @@ import { useFinance } from '../../context/FinanceContext';
 import { userRoles, CATEGORY_COLORS } from '../../data/mockData';
 import { TransactionModal } from './TransactionModal';
 import { exportToCSV, exportToJSON } from '../../lib/exportUtils';
-import { Plus, Pencil, Trash2, Download } from 'lucide-react';
+import { Plus, Pencil, Trash2, Download, Search } from 'lucide-react';
 
 export function TransactionList() {
   const { transactions, role, deleteTransaction } = useFinance();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTx, setEditingTx] = useState(null);
+  
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterType, setFilterType] = useState('all');
+  const [filterCategory, setFilterCategory] = useState('all');
   
   const isAdmin = role === userRoles.ADMIN;
 
@@ -26,36 +30,82 @@ export function TransactionList() {
 
   const formatCurrency = (val) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(val);
 
+  const categories = Object.keys(CATEGORY_COLORS).filter(c => c !== 'Default');
+
+  const filteredTransactions = transactions.filter(tx => {
+    const matchesSearch = tx.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesType = filterType === 'all' || tx.type === filterType;
+    const matchesCategory = filterCategory === 'all' || tx.category === filterCategory;
+    return matchesSearch && matchesType && matchesCategory;
+  });
+
   return (
     <>
       <Card className="mt-6 flex-1 drop-shadow-md">
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Recent Transactions</CardTitle>
-          <div className="flex items-center gap-2">
+        </CardHeader>
+        
+        <div className="px-6 py-4 border-b border-base-300 flex items-center justify-between bg-base-100/50 overflow-x-auto gap-4">
+          <div className="flex items-center justify-start gap-3 flex-1 min-w-max">
+            <div className="relative w-56">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-base-content/50" />
+              <input 
+                type="text" 
+                placeholder="Search..." 
+                className="input input-sm w-full pl-9 bg-base-200 border-none focus:outline-none focus:ring-1 focus:ring-primary/50"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            <div className="flex gap-2">
+              <select 
+                className="select select-sm bg-base-200 border-none focus:outline-none focus:ring-1 focus:ring-primary/50"
+                value={filterType}
+                onChange={(e) => setFilterType(e.target.value)}
+              >
+                <option value="all">All Types</option>
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
+              </select>
+              
+              <select 
+                className="select select-sm w-48 bg-base-200 border-none focus:outline-none focus:ring-1 focus:ring-primary/50"
+                value={filterCategory}
+                onChange={(e) => setFilterCategory(e.target.value)}
+              >
+                <option value="all">All Categories</option>
+                {categories.map(cat => (
+                  <option key={cat} value={cat}>{cat}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          
+          <div className="flex items-center gap-2 shrink-0">
             <div className="dropdown dropdown-end">
               <div tabIndex={0} role="button" className="btn btn-sm btn-outline gap-2 border-base-300 text-base-content/80">
                 <Download className="h-4 w-4" /> Export
               </div>
               <ul tabIndex={0} className="dropdown-content z-10 menu p-2 shadow-xl bg-base-100 border border-base-300 rounded-box w-40 mt-2">
-                <li><a onClick={() => exportToCSV(transactions)}>Export CSV</a></li>
-                <li><a onClick={() => exportToJSON(transactions)}>Export JSON</a></li>
+                <li><a onClick={() => exportToCSV(filteredTransactions)}>Export CSV</a></li>
+                <li><a onClick={() => exportToJSON(filteredTransactions)}>Export JSON</a></li>
               </ul>
             </div>
             
             {isAdmin ? (
-              <Button size="sm" onClick={handleAdd} className="gap-2">
+              <Button size="sm" onClick={handleAdd} className="gap-2 shrink-0">
                 <Plus className="h-4 w-4" /> Add Transaction
               </Button>
             ) : (
-              <span className="text-xs text-base-content/50 italic px-2">Read Only Mode (Viewer)</span>
+              <span className="text-xs text-base-content/50 italic px-2 shrink-0">Read Only</span>
             )}
           </div>
-        </CardHeader>
+        </div>
         
         <CardContent className="px-0 py-0">
           <div className="overflow-x-auto">
             <table className="table w-full">
-              {/* head */}
               <thead className="bg-base-200/50 text-base-content/60 border-y border-base-300">
                 <tr>
                   <th className="font-semibold px-6">Date</th>
@@ -66,11 +116,11 @@ export function TransactionList() {
                 </tr>
               </thead>
               <tbody className="text-sm">
-                {transactions.length === 0 ? (
+                {filteredTransactions.length === 0 ? (
                   <tr>
-                    <td colSpan="5" className="text-center py-10 opacity-50">No transactions recorded.</td>
+                    <td colSpan="5" className="text-center py-10 opacity-50">No transactions match your search.</td>
                   </tr>
-                ) : transactions.map((tx) => {
+                ) : filteredTransactions.map((tx) => {
                   const colorHex = CATEGORY_COLORS[tx.category] || CATEGORY_COLORS.Default;
                   
                   return (

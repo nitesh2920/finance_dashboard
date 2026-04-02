@@ -7,7 +7,7 @@ import { SpendingBreakdown } from '../dashboard/SpendingBreakdown';
 import { TransactionList } from '../transactions/TransactionList';
 
 export function DashboardContent() {
-  const { isLoading } = useFinance();
+  const { isLoading, activeTab } = useFinance();
 
   if (isLoading) {
     return (
@@ -38,25 +38,35 @@ export function DashboardContent() {
   return (
     <LayoutWrapper>
       <div className="space-y-6">
-        <div className="flex flex-col gap-1 animate-fade-in-up">
-          <h2 className="text-2xl font-bold tracking-tight">Welcome back!</h2>
-          <p className="text-base-content opacity-70">
-            Here's an overview of your finances today.
-          </p>
-        </div>
         
-        <div className="animate-fade-in-up delay-100">
-          <SummaryCards />
-        </div>
+        {activeTab === 'Overview' && (
+          <div className="flex flex-col gap-1 animate-fade-in-up">
+            <h2 className="text-2xl font-bold tracking-tight">Welcome back!</h2>
+            <p className="text-base-content opacity-70">
+              Here's an overview of your finances today.
+            </p>
+          </div>
+        )}
         
-        <div className="grid gap-4 grid-cols-1 lg:grid-cols-3 mt-4 animate-fade-in-up delay-200">
-          <BalanceChart />
-          <SpendingBreakdown />
-        </div>
+        {activeTab === 'Overview' && (
+          <div className="animate-fade-in-up delay-100">
+            <SummaryCards />
+          </div>
+        )}
+        
+        {(activeTab === 'Overview' || activeTab === 'Insights') && (
+          <div className="grid gap-4 grid-cols-1 lg:grid-cols-3 mt-4 animate-fade-in-up delay-200">
+            <BalanceChart />
+            <SpendingBreakdown />
+          </div>
+        )}
 
-        <div className="animate-fade-in-up delay-300">
-          <TransactionList />
-        </div>
+        {(activeTab === 'Overview' || activeTab === 'Transactions') && (
+          <div className="animate-fade-in-up delay-300">
+            <TransactionList />
+          </div>
+        )}
+
       </div>
     </LayoutWrapper>
   );
