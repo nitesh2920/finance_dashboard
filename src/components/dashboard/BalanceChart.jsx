@@ -48,7 +48,7 @@ export function BalanceChart() {
     : "col-span-1 lg:col-span-2";
 
   const chartCard = (
-    <Card className={wrapperClass}>
+    <Card id="balance-chart" className={wrapperClass}>
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle>Balance Trend {isFullscreen && '(Full Screen)'}</CardTitle>
         <button 

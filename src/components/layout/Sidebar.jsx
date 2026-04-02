@@ -14,7 +14,7 @@ export function Sidebar() {
 
   return (
     <aside className="w-64 border-r border-base-300 bg-base-100 hidden md:flex flex-col py-6 shadow-sm z-20">
-      <div className="flex items-center gap-3 mb-10 px-6">
+      <div id="sidebar-logo" className="flex items-center gap-3 mb-10 px-6">
         <div className="h-10 w-10 rounded-xl bg-primary shadow-lg shadow-primary/30 text-primary-content flex items-center justify-center font-bold text-xl">
           F
         </div>

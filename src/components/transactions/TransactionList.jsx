@@ -41,14 +41,14 @@ export function TransactionList() {
 
   return (
     <>
-      <Card className="mt-6 flex-1 drop-shadow-md">
+      <Card id="transaction-section" className="mt-6 flex-1 drop-shadow-md">
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Recent Transactions</CardTitle>
         </CardHeader>
         
-        <div className="px-6 py-4 border-b border-base-300 flex items-center justify-between bg-base-100/50 overflow-x-auto gap-4">
-          <div className="flex items-center justify-start gap-3 flex-1 min-w-max">
-            <div className="relative w-56">
+        <div id="table-filters" className="px-6 py-4 border-b border-base-300 flex flex-col md:flex-row items-stretch md:items-center justify-between bg-base-100/50 gap-4">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-start gap-3 flex-1">
+            <div className="relative w-full md:w-56">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-base-content/50" />
               <input 
                 type="text" 
@@ -58,9 +58,9 @@ export function TransactionList() {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-2 w-full sm:w-auto">
               <select 
-                className="select select-sm bg-base-200 border-none focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer"
+                className="select select-sm flex-1 sm:flex-none bg-base-200 border-none focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer"
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
               >
@@ -70,7 +70,7 @@ export function TransactionList() {
               </select>
               
               <select 
-                className="select select-sm w-48 bg-base-200 border-none focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer"
+                className="select select-sm flex-1 sm:w-48 bg-base-200 border-none focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer"
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
               >
@@ -82,9 +82,9 @@ export function TransactionList() {
             </div>
           </div>
           
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="dropdown dropdown-end">
-              <div tabIndex={0} role="button" className="btn btn-sm btn-outline gap-2 border-base-300 text-base-content/80">
+          <div className="flex items-center gap-2">
+            <div className="dropdown dropdown-end flex-1 sm:flex-none">
+              <div tabIndex={0} role="button" className="btn btn-sm btn-outline w-full gap-2 border-base-300 text-base-content/80">
                 <Download className="h-4 w-4" /> Export
               </div>
               <ul tabIndex={0} className="dropdown-content z-10 menu p-2 shadow-xl bg-base-100 border border-base-300 rounded-box w-40 mt-2">
@@ -94,11 +94,11 @@ export function TransactionList() {
             </div>
             
             {isAdmin ? (
-              <Button size="sm" onClick={handleAdd} className="gap-2 shrink-0">
+              <Button id="add-transaction-btn" size="sm" onClick={handleAdd} className="gap-2 flex-1 sm:flex-none">
                 <Plus className="h-4 w-4" /> Add Transaction
               </Button>
             ) : (
-              <span className="text-xs text-base-content/50 italic px-2 shrink-0">Read Only</span>
+              <span className="text-xs text-base-content/50 italic px-2 shrink-0">Read Only Mode</span>
             )}
           </div>
         </div>

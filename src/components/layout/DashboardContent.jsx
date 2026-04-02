@@ -5,9 +5,18 @@ import { SummaryCards } from '../dashboard/SummaryCards';
 import { BalanceChart } from '../dashboard/BalanceChart';
 import { SpendingBreakdown } from '../dashboard/SpendingBreakdown';
 import { TransactionList } from '../transactions/TransactionList';
+import { startTour } from '../../lib/tourUtils';
 
 export function DashboardContent() {
   const { isLoading, activeTab } = useFinance();
+
+  React.useEffect(() => {
+    if (!isLoading && activeTab === 'Overview') {
+      setTimeout(() => {
+        startTour();
+      }, 500);
+    }
+  }, [isLoading, activeTab]);
 
   if (isLoading) {
     return (

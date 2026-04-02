@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import { Bell, Search, Moon, Sun } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Bell, Search, Moon, Sun, HelpCircle } from 'lucide-react';
 import { useFinance } from '../../context/FinanceContext';
 import { userRoles } from '../../data/mockData';
 import { Button } from '../ui/Button';
+import { startTour } from '../../lib/tourUtils';
 
 export function Topbar() {
   const { role, setRole } = useFinance();
@@ -26,7 +27,11 @@ export function Topbar() {
       
 
       <div className="flex items-center gap-3 md:gap-5 ml-auto">
-        <div className="flex items-center bg-base-200 rounded-xl px-1 py-1 border border-base-300">
+        <Button variant="ghost" size="icon" className="rounded-full opacity-60 hover:opacity-100" onClick={startTour} title="Help / Take Tour">
+          <HelpCircle className="h-5 w-5" />
+        </Button>
+
+        <div id="role-selector" className="flex items-center bg-base-200 rounded-xl px-1 py-1 border border-base-300">
           <select 
             className="select select-sm select-ghost w-full focus:bg-transparent font-medium border-none pr-8 pl-3 cursor-pointer"
             value={role}

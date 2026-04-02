@@ -36,7 +36,7 @@ export function SpendingBreakdown() {
   }
 
   return (
-    <Card className="col-span-1">
+    <Card id="spending-breakdown" className="col-span-1">
       <CardHeader>
         <CardTitle>Spending Breakdown</CardTitle>
       </CardHeader>
