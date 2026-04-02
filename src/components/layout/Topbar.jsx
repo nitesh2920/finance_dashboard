@@ -29,7 +29,7 @@ export function Topbar() {
         >
           <Menu className="h-6 w-6" />
         </Button>
-        <h2 className="font-bold text-lg text-base-content md:hidden">FinDash</h2>
+        {/* Brand name removed for cleaner mobile layout */}
       </div>
 
       <div className="flex items-center gap-2 md:gap-5 ml-auto">

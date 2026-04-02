@@ -27,9 +27,6 @@ export function Sidebar() {
       )}>
         <div className="flex items-center justify-between mb-10 px-6">
           <div id="sidebar-logo" className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-primary shadow-lg shadow-primary/30 text-primary-content flex items-center justify-center font-bold text-xl">
-              F
-            </div>
             <h2 className="text-xl font-bold tracking-tight text-base-content">FinDash</h2>
           </div>
           <button 
